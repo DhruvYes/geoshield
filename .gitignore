@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+*.env
+
+# Node
+frontend/node_modules/
+node_modules/
+.npm
+dist/
+frontend/dist/
+
+# Raw large datasets
+raw_data/
+*.hgt
+*.nc
+*.pdf

@@ -1,0 +1,11 @@
+id,name,district,population,hazard_type,historical_incidents,slope_degree,elevation_m,rainfall_mm,distance_to_road_km,distance_to_water_km,distance_to_hospital_km,latitude,longitude,land_use,social_vulnerability_index
+hab_real_1,Dehradun Center (Clock Tower),Dehradun,1800,None,0,0.47,672.0,522.22,0.08,0.7,0.42,30.3244,78.0411,Built-up,0.35
+hab_real_2,Mussoorie Town (Mall Road),Mussoorie,1800,Landslide,40,26.78,1954.0,430.75,0.46,2.19,0.52,30.4598,78.0772,Barren Land,0.35
+hab_real_3,Landour Cantonment,Mussoorie,1800,Landslide,16,26.42,2168.0,430.75,1.17,1.44,1.0,30.468,78.095,Barren Land,0.35
+hab_real_4,Dhanaulti Hamlet,Mussoorie,1800,Landslide,12,29.01,1973.0,316.45,4.15,3.44,7.12,30.418,78.229,Barren Land,0.35
+hab_real_5,Sahastradhara Hamlet,Dehradun,1800,Landslide,32,7.13,864.0,316.45,0.02,1.27,4.15,30.3872,78.1315,Built-up,0.35
+hab_real_6,Rishikesh (Triveni Ghat),Rishikesh,1800,Flood,0,1.89,356.0,371.44,0.77,2.1,0.59,30.103,78.294,Agriculture,0.35
+hab_real_7,Raipur Suburb (Doon Valley),Dehradun,1800,Flood,2,0.71,672.0,522.22,0.73,1.81,2.99,30.309,78.092,Agriculture,0.35
+hab_real_8,Maldevta Hamlet,Dehradun,1800,Landslide,12,16.38,1149.0,522.22,0.9,1.12,4.45,30.355,78.125,Agriculture,0.35
+hab_real_9,Rani Pokhari Village,Rishikesh,1800,Flood,3,0.99,543.0,334.63,1.5,0.32,3.74,30.174,78.198,Agriculture,0.35
+hab_real_10,Chamba Town (Foothills),Dehradun,1800,Landslide,2,19.83,1496.0,275.31,1.56,1.9,0.43,30.3508,78.3975,Dense Forest,0.35

@@ -1,0 +1,5 @@
+id,name,district,latitude,longitude,total_area_sqm,max_capacity_persons,slope_degree,distance_to_road_km,distance_to_water_km,distance_to_hospital_km,infrastructure_rating
+site_real_1,Doon University Ground,Dehradun,30.278,78.058,50000,5000,3.35,0.11,0.85,1.15,4.8
+site_real_2,Mussoorie Sports Complex,Mussoorie,30.455,78.072,12000,1200,24.69,0.3,2.63,0.87,4.1
+site_real_3,IDPL Community Hall Rishikesh,Rishikesh,30.088,78.282,30000,3000,1.24,0.57,0.37,0.85,4.3
+site_real_4,Raipur Govt Inter College,Dehradun,30.308,78.093,15000,1500,2.19,0.62,1.73,3.12,4.2
