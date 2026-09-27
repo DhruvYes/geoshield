@@ -10,9 +10,10 @@ import {
   fetchHazardZones, 
   fetchCarryingCapacity, 
   fetchAlertLogs,
-  fetchEarthquakes
+  fetchEarthquakes,
+  checkBackendHealth
 } from "./utils/api";
-import { ServerCrash, Shield, RefreshCw, Activity } from "lucide-react";
+import { ServerCrash, Shield, RefreshCw, Activity, CheckCircle, Zap } from "lucide-react";
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("map");
@@ -23,14 +24,16 @@ export default function App() {
   const [earthquakes, setEarthquakes] = useState(null);
   
   const [isLoading, setIsLoading] = useState(true);
-  const [backendError, setBackendError] = useState(false);
+  const [isBackendOnline, setIsBackendOnline] = useState(true);
   const [isLive, setIsLive] = useState(false);
 
   const loadData = async (useLive = false) => {
     setIsLoading(true);
-    setBackendError(false);
     try {
-      // Parallel loading of backend endpoints
+      // Check backend health concurrently
+      checkBackendHealth().then((online) => setIsBackendOnline(online));
+
+      // Parallel loading of backend endpoints (with automatic fail-safe fallback)
       const [habsData, zonesData, alertsData, eqData] = await Promise.all([
         fetchHabitations(useLive),
         fetchHazardZones(),
@@ -53,16 +56,19 @@ export default function App() {
       });
       setSafeSites(sitesData);
     } catch (err) {
-      console.error("Failed to connect to Flask API server:", err);
-      setBackendError(true);
+      console.warn("GeoShield using fail-safe offline datasets:", err);
     } finally {
       setIsLoading(false);
     }
   };
 
-
   useEffect(() => {
     loadData(isLive);
+    // Periodically check backend health every 30s
+    const timer = setInterval(() => {
+      checkBackendHealth().then((online) => setIsBackendOnline(online));
+    }, 30000);
+    return () => clearInterval(timer);
   }, []);
 
   const handleLiveToggle = (checked) => {
@@ -80,77 +86,7 @@ export default function App() {
 
   const handleDispatchDirect = (hab) => {
     setActiveTab("alerts");
-    // We can auto-set the templates or just jump over.
   };
-
-  // If backend error, show a beautiful user friendly setup guide
-  if (backendError) {
-    return (
-      <div style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        height: "100vh",
-        backgroundColor: "#070a13",
-        color: "white",
-        padding: "2rem",
-        textAlign: "center",
-        fontFamily: "'Inter', sans-serif"
-      }}>
-        <div style={{
-          backgroundColor: "#131a2b",
-          border: "1px solid #1e293b",
-          borderRadius: "16px",
-          padding: "3rem 2rem",
-          maxWidth: "500px",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: "1.5rem",
-          boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.5)"
-        }}>
-          <ServerCrash size={64} color="#ef4444" style={{ filter: "drop-shadow(0 0 12px rgba(239, 68, 68, 0.4))" }} />
-          <div>
-            <h2 style={{ margin: "0 0 0.5rem 0", fontSize: "1.5rem", fontWeight: "700" }}>Backend Server Offline</h2>
-            <p style={{ color: "#94a3b8", fontSize: "0.9rem", margin: 0, lineHeight: 1.5 }}>
-              The GeoShield frontend could not establish a connection to the Python Flask API server running at <code>http://localhost:5000</code>.
-            </p>
-          </div>
-
-          <div style={{
-            width: "100%",
-            textAlign: "left",
-            backgroundColor: "#070a13",
-            border: "1px solid #1e293b",
-            borderRadius: "8px",
-            padding: "1rem",
-            fontSize: "0.85rem",
-            color: "#e2e8f0"
-          }}>
-            <strong style={{ display: "block", marginBottom: "0.5rem", color: "#3b82f6" }}>To resolve this:</strong>
-            <ol style={{ margin: 0, paddingLeft: "1.2rem", lineHeight: 1.6 }}>
-              <li>Ensure the Flask backend is started.</li>
-              <li>You can launch both frontend and backend using the <code>start.bat</code> helper script in the workspace root.</li>
-              <li>Or run <code>python -m backend.app</code> from the project root.</li>
-            </ol>
-          </div>
-
-          <button 
-            onClick={loadData}
-            style={{ 
-              display: "flex", 
-              alignItems: "center", 
-              gap: "0.5rem",
-              padding: "0.6rem 1.5rem"
-            }}
-          >
-            <RefreshCw size={16} /> Reconnect to Server
-          </button>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div style={{ display: "flex", minHeight: "100vh" }}>
@@ -158,6 +94,7 @@ export default function App() {
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
 
       {/* Main Content Area */}
+
       <main style={{
         marginLeft: "var(--sidebar-width)",
         flexGrow: 1,
@@ -215,9 +152,38 @@ export default function App() {
               </label>
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
-              <span style={{ width: "8px", height: "8px", borderRadius: "50%", backgroundColor: "#10b981", display: "inline-block" }}></span>
-              <span style={{ color: "var(--text-muted)" }}>GIS Backend Online</span>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+              <span style={{ 
+                width: "8px", 
+                height: "8px", 
+                borderRadius: "50%", 
+                backgroundColor: isBackendOnline ? "#10b981" : "#f59e0b", 
+                display: "inline-block",
+                boxShadow: isBackendOnline ? "0 0 8px #10b981" : "0 0 8px #f59e0b"
+              }}></span>
+              <span style={{ color: isBackendOnline ? "#10b981" : "#f59e0b", fontWeight: "600", fontSize: "0.8rem" }}>
+                {isBackendOnline ? "Live Cloud API" : "Fail-Safe Engine Active"}
+              </span>
+              {!isBackendOnline && (
+                <button
+                  onClick={() => loadData(isLive)}
+                  title="Retry connecting to live Flask backend"
+                  style={{
+                    padding: "0.2rem 0.5rem",
+                    fontSize: "0.75rem",
+                    backgroundColor: "rgba(59, 130, 246, 0.15)",
+                    border: "1px solid rgba(59, 130, 246, 0.4)",
+                    color: "#60a5fa",
+                    borderRadius: "4px",
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.25rem"
+                  }}
+                >
+                  <RefreshCw size={11} /> Re-sync
+                </button>
+              )}
             </div>
             
             {earthquakes?.features?.length > 0 && (

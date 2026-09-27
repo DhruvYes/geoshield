@@ -75,7 +75,7 @@ if not exist "%~dp0frontend\node_modules" (
 
 rem 5. Start Flask Backend
 echo [1/3] Starting Flask GIS Decision Support Server...
-start "GeoShield Backend Server" cmd /k ""%PY_EXEC%" -m backend.app"
+start "GeoShield Backend Server" cmd /k "cd /d "%~dp0" && "%PY_EXEC%" -m backend.app"
 
 rem Wait for Flask to boot up
 timeout /t 3 /nobreak > nul
@@ -83,6 +83,7 @@ timeout /t 3 /nobreak > nul
 rem 6. Start Vite React Frontend
 echo [2/3] Starting Vite React Dashboard Server...
 start "GeoShield React Dashboard" cmd /k "cd /d "%~dp0frontend" && npm run dev"
+
 
 rem Wait for Vite to boot up and open browser
 timeout /t 3 /nobreak > nul
